@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Melsta Studio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #FCFAFA;
+            --brand-color: #5C1D34;
+            --brand-light: #7a2645;
+            --accent-gold: #C5A059;
+            --text-main: #1A1A1A;
+            --text-light: #5A5A5A;
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Outfit', sans-serif;
+            --transition-smooth: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--font-sans);
+            background: linear-gradient(135deg, #FCFAFA 0%, #f5eae9 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-main);
+        }
+
+        .login-container {
+            background: #fff;
+            padding: 3rem;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(92, 29, 52, 0.1), 0 4px 16px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 460px;
+            text-align: center;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: 2rem;
+        }
+        .logo h2 {
+            font-family: var(--font-serif);
+            font-size: 2rem;
+            color: var(--brand-color);
+            margin-bottom: 0.2rem;
+        }
+        .logo span {
+            font-size: 0.65rem;
+            letter-spacing: 5px;
+            color: var(--accent-gold);
+            display: block;
+        }
+
+        .divider {
+            border: none;
+            border-top: 1px solid #eee;
+            margin: 0 0 2rem 0;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #eee;
+            gap: 0;
+        }
+        .tab {
+            flex: 1;
+            padding: 0.9rem;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: var(--text-light);
+            border-bottom: 2px solid transparent;
+            transition: var(--transition-smooth);
+            user-select: none;
+        }
+        .tab.active {
+            color: var(--brand-color);
+            border-bottom-color: var(--brand-color);
+        }
+        .tab:hover:not(.active) {
+            color: var(--text-main);
+        }
+
+        .form-section {
+            display: none;
+        }
+        .form-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-family: var(--font-serif);
+            font-size: 1.4rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        .section-subtitle {
+            color: var(--text-light);
+            font-size: 0.88rem;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+        }
+
+        /* --- Google Button --- */
+        .btn-google {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            padding: 0.9rem 1.5rem;
+            background: #fff;
+            color: #3c4043;
+            border: 1.5px solid #dadce0;
+            border-radius: 40px;
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            text-decoration: none;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .btn-google:hover {
+            background: #f8f9fa;
+            border-color: #b0b8c1;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+            transform: translateY(-1px);
+        }
+        .btn-google:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .btn-google.loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+        .btn-google svg {
+            flex-shrink: 0;
+        }
+
+        /* --- Worker Form --- */
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            margin-bottom: 1rem;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 10px;
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            background: #fafafa;
+        }
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            border-color: var(--brand-color);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(92, 29, 52, 0.08);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 0.9rem;
+            background: var(--brand-color);
+            color: #fff;
+            border: none;
+            border-radius: 40px;
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+        .btn-primary:hover {
+            background: var(--brand-light);
+            box-shadow: 0 4px 14px rgba(92, 29, 52, 0.3);
+            transform: translateY(-1px);
+        }
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        /* --- Status Message --- */
+        #status-msg {
+            font-size: 0.875rem;
+            margin-top: 1.2rem;
+            min-height: 22px;
+            line-height: 1.4;
+            transition: color 0.2s;
+        }
+        #status-msg.success { color: #2e7d32; }
+        #status-msg.error   { color: #c62828; }
+        #status-msg.info    { color: var(--brand-color); }
+
+        .back-link {
+            display: block;
+            margin-top: 2rem;
+            font-size: 0.83rem;
+            color: var(--text-light);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .back-link:hover { color: var(--brand-color); }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <a href="index.html" class="logo">
+            <h2>MELSTA</h2>
+            <span>STUDIO</span>
+        </a>
+        <hr class="divider">
+
+        <div class="tabs">
+            <div class="tab active" id="tab-customer">Customer</div>
+            <div class="tab" id="tab-worker">Artist</div>
+        </div>
+
+        <!-- ===== Customer Login Section ===== -->
+        <div class="form-section active" id="section-customer">
+            <h3 class="section-title">Welcome Back</h3>
+            <p class="section-subtitle">Sign in to book and manage your appointments.</p>
+
+            <button id="btn-google-login" class="btn-google">
+                <!-- Official Google "G" Logo SVG -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 48 48">
+                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                    <path fill="none" d="M0 0h48v48H0z"/>
+                </svg>
+                Continue with Google
+            </button>
+        </div>
+
+        <!-- Worker Login Section --> 
+        <div class="form-section" id="section-worker">
+            <h3 class="section-title">Artist Portal</h3>
+            <p class="section-subtitle">Use your Artist ID and password to access your dashboard.</p>
+            
+            <form id="worker-login-form" novalidate>
+                <input type="text" id="custom-code" placeholder="Artist ID (e.g. MS0001)" autocomplete="username" required>
+                <input type="password" id="password" placeholder="Password" autocomplete="current-password" required>
+                <button type="submit" class="btn-primary" id="btn-worker-login">Access Portal</button>
+            </form>
+        </div>
+
+        <p id="status-msg"></p>
+        <a href="index.html" class="back-link">← Back to Main Site</a>
+    </div>
+
+    <!-- Supabase JS SDK from CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+    <script>
+        // ── Supabase Client ──────────────────────────────────────────────────
+        const SUPABASE_URL = 'https://snikjjgcmhppqqtlgxgx.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_UqEzizFZn-S05pRfhzQvjg_gqx_UeTs';
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // ── DOM References ───────────────────────────────────────────────────
+        const tabCustomer    = document.getElementById('tab-customer');
+        const tabWorker      = document.getElementById('tab-worker');
+        const sectionCustomer = document.getElementById('section-customer');
+        const sectionWorker  = document.getElementById('section-worker');
+        const statusMsg      = document.getElementById('status-msg');
+        const btnGoogle      = document.getElementById('btn-google-login');
+        const workerForm     = document.getElementById('worker-login-form');
+
+        // ── Helper: show status message ──────────────────────────────────────
+        function showStatus(text, type = 'info') {
+            statusMsg.textContent = text;
+            statusMsg.className = type; // 'info' | 'error' | 'success'
+        }
+
+        // ── Tab Switching ────────────────────────────────────────────────────
+        tabCustomer.addEventListener('click', () => {
+            tabCustomer.classList.add('active');
+            tabWorker.classList.remove('active');
+            sectionCustomer.classList.add('active');
+            sectionWorker.classList.remove('active');
+            showStatus('');
+        });
+
+        tabWorker.addEventListener('click', () => {
+            tabWorker.classList.add('active');
+            tabCustomer.classList.remove('active');
+            sectionWorker.classList.add('active');
+            sectionCustomer.classList.remove('active');
+            showStatus('');
+        });
+
+        // ── Auth State Listener ──────────────────────────────────────────────
+        // Fires whenever a user logs in (including after the Google OAuth redirect)
+        _supabase.auth.onAuthStateChange(async (event, session) => {
+            if (!session) return;
+
+            // Determine where to redirect based on role
+            const { data: profile } = await _supabase
+                .from('profiles')
+                .select('role')
+                .eq('id', session.user.id)
+                .single();
+
+            if (profile && profile.role === 'artist') {
+                window.location.replace('artist-dashboard.html');
+            } else {
+                window.location.replace('booking.html');
+            }
+        });
+
+        // ── Google OAuth Login ───────────────────────────────────────────────
+        btnGoogle.addEventListener('click', async () => {
+            btnGoogle.classList.add('loading');
+            btnGoogle.textContent = 'Redirecting…';
+            showStatus('Connecting to Google…', 'info');
+
+            // Build a clean absolute redirect URL back to booking.html
+            const redirectTo = window.location.origin + window.location.pathname
+                .split('/').slice(0, -1).join('/') + '/booking.html';
+
+            const { error } = await _supabase.auth.signInWithOAuth({
+                provider: 'google',
+                options: {
+                    redirectTo: redirectTo,
+                    queryParams: {
+                        access_type: 'offline',
+                        prompt: 'select_account'
+                    }
+                }
+            });
+
+            if (error) {
+                showStatus('Google login failed: ' + error.message, 'error');
+                btnGoogle.classList.remove('loading');
+                btnGoogle.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 48 48">
+                        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                        <path fill="none" d="M0 0h48v48H0z"/>
+                    </svg>
+                    Continue with Google`;
+            }
+            // If no error: browser will redirect to Google — no further action needed here
+        });
+
+        // ── Worker / Artist Login ────────────────────────────────────────────
+        workerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const customCode = document.getElementById('custom-code').value.trim().toUpperCase();
+            const password   = document.getElementById('password').value;
+
+            if (!customCode || !password) {
+                showStatus('Please fill in all fields.', 'error');
+                return;
+            }
+
+            const workerBtn = document.getElementById('btn-worker-login');
+            workerBtn.disabled = true;
+            workerBtn.textContent = 'Verifying…';
+            showStatus('Checking database…', 'info');
+
+            try {
+                // BYPASS SUPABASE AUTH SDK: Use raw fetch to guarantee it never hangs!
+                const url = `${SUPABASE_URL}/rest/v1/artists?artist_code=eq.${customCode}&local_password=eq.${encodeURIComponent(password)}&select=*`;
+                
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                    }
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Raw Fetch Error:', errorText);
+                    showStatus('Database Error: ' + errorText, 'error');
+                    workerBtn.disabled = false;
+                    workerBtn.textContent = 'Access Portal';
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (!data || data.length === 0) {
+                    showStatus('Invalid Artist ID or password. Please try again.', 'error');
+                    workerBtn.disabled = false;
+                    workerBtn.textContent = 'Access Portal';
+                    return;
+                }
+
+                // Save session locally
+                const artist = data[0];
+                localStorage.setItem('melsta_artist', JSON.stringify(artist));
+                showStatus('✓ Access granted! Loading dashboard…', 'success');
+                setTimeout(() => window.location.replace('artist-dashboard.html'), 600);
+
+            } catch (err) {
+                console.error('Unexpected Exception:', err);
+                showStatus('Unexpected error: ' + err.message, 'error');
+                workerBtn.disabled = false;
+                workerBtn.textContent = 'Access Portal';
+            }
+        });
+    </script>
+</body>
+</html>

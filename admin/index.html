@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - Melsta Studio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f0a0c;
+            --surface: #1a0e13;
+            --surface2: #25141b;
+            --brand: #5C1D34;
+            --brand-light: #7a2645;
+            --gold: #C5A059;
+            --text: #f5f0f2;
+            --text-light: #8a7a80;
+            --border: rgba(255,255,255,0.08);
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Outfit', sans-serif;
+            --ease: all 0.3s cubic-bezier(0.25,0.46,0.45,0.94);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── Navbar ── */
+        nav {
+            background: var(--surface);
+            padding: 0 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 64px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-logo { text-decoration: none; display: flex; flex-direction: column; }
+        .nav-logo h2 { font-family: var(--font-serif); font-size: 1.4rem; color: #fff; letter-spacing: 2px; line-height: 1; }
+        .nav-logo span { font-size: 0.55rem; letter-spacing: 4px; color: var(--gold); }
+        
+        .nav-right { display: flex; align-items: center; gap: 1.2rem; }
+        .nav-badge { background: rgba(92,29,52,0.3); border: 1px solid var(--brand); color: #fff; font-size: 0.72rem; padding: 0.25rem 0.75rem; border-radius: 20px; letter-spacing: 1px; }
+        .btn-logout { padding: 0.45rem 1.1rem; border: 1px solid var(--border); background: transparent; color: #fff; border-radius: 20px; font-size: 0.78rem; cursor: pointer; transition: var(--ease); }
+        .btn-logout:hover { background: rgba(255,255,255,0.05); }
+
+        /* ── Main Layout ── */
+        main { flex: 1; padding: 2.5rem 5%; max-width: 1300px; margin: 0 auto; width: 100%; }
+
+        .page-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem; }
+        .page-title { font-family: var(--font-serif); font-size: 2rem; color: var(--gold); }
+        .btn-add { background: var(--gold); color: #000; border: none; padding: 0.6rem 1.2rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: var(--ease); font-family: var(--font-sans); }
+        .btn-add:hover { background: #d4b06a; transform: translateY(-2px); }
+
+        /* ── Tabs ── */
+        .tabs { display: flex; gap: 1rem; border-bottom: 1px solid var(--border); margin-bottom: 2rem; }
+        .tab-btn { background: transparent; border: none; color: var(--text-light); padding: 0.8rem 1.5rem; font-family: var(--font-sans); font-size: 0.9rem; cursor: pointer; position: relative; transition: color 0.2s; }
+        .tab-btn.active { color: var(--gold); font-weight: 500; }
+        .tab-btn.active::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px; background: var(--gold); }
+        .tab-btn:hover:not(.active) { color: #fff; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ── Data Tables ── */
+        .table-container { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { background: rgba(255,255,255,0.02); color: var(--text-light); font-weight: 500; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); }
+        td { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: rgba(255,255,255,0.02); }
+
+        .status-badge { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
+        .status-active { background: rgba(46,125,50,0.2); color: #81c784; }
+        .status-inactive { background: rgba(198,40,40,0.2); color: #e57373; }
+        .status-pending { background: rgba(245,124,0,0.2); color: #ffb74d; }
+        .status-accepted { background: rgba(46,125,50,0.2); color: #81c784; }
+
+        /* ── Modal ── */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); display: none; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(4px); }
+        .modal-overlay.active { display: flex; }
+        .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; width: 100%; max-width: 400px; }
+        .modal-title { font-family: var(--font-serif); color: var(--gold); margin-bottom: 1.5rem; font-size: 1.5rem; }
+        
+        .input-group { margin-bottom: 1rem; }
+        .input-group label { display: block; font-size: 0.75rem; color: var(--text-light); margin-bottom: 0.4rem; text-transform: uppercase; letter-spacing: 1px; }
+        .input-group input { width: 100%; background: var(--surface2); border: 1px solid var(--border); padding: 0.75rem 1rem; border-radius: 8px; color: #fff; font-family: var(--font-sans); outline: none; }
+        .input-group input:focus { border-color: var(--gold); }
+        
+        .modal-actions { display: flex; gap: 1rem; margin-top: 1.5rem; }
+        .btn-cancel { flex: 1; padding: 0.75rem; background: transparent; border: 1px solid var(--border); color: #fff; border-radius: 8px; cursor: pointer; }
+        .btn-submit { flex: 1; padding: 0.75rem; background: var(--gold); border: none; color: #000; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+        
+        .empty-state { padding: 3rem; text-align: center; color: var(--text-light); }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="../index.html" class="nav-logo">
+            <h2>MELSTA</h2>
+            <span>STUDIO</span>
+        </a>
+        <div class="nav-right">
+            <span class="nav-badge">Admin Dashboard</span>
+        </div>
+    </nav>
+
+    <main>
+        <div class="page-header">
+            <h1 class="page-title">Admin Portal</h1>
+            <button class="btn-add" id="btn-open-modal">+ Add Makeup Artist</button>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-target="tab-artists">Artists</button>
+            <button class="tab-btn" data-target="tab-bookings">All Bookings</button>
+            <button class="tab-btn" data-target="tab-customers">Customers</button>
+        </div>
+
+        <!-- Artists Tab -->
+        <div id="tab-artists" class="tab-content active">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Artist ID</th>
+                            <th>Name</th>
+                            <th>Location</th>
+                            <th>Speciality</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="artists-tbody">
+                        <tr><td colspan="5" class="empty-state">Loading artists...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Bookings Tab -->
+        <div id="tab-bookings" class="tab-content">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Customer</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th>Artist Assigned</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookings-tbody">
+                        <tr><td colspan="5" class="empty-state">Loading bookings...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Customers Tab -->
+        <div id="tab-customers" class="tab-content">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Joined Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customers-tbody">
+                        <tr><td colspan="3" class="empty-state">Loading customers...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Artist Modal -->
+    <div class="modal-overlay" id="artist-modal">
+        <div class="modal">
+            <h2 class="modal-title">New Artist</h2>
+            <form id="add-artist-form">
+                <div class="input-group">
+                    <label>Artist ID (e.g. MS0002)</label>
+                    <input type="text" id="add-code" required placeholder="MS0002">
+                </div>
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" id="add-name" required placeholder="Priya Sharma">
+                </div>
+                <div class="input-group">
+                    <label>Password (for their login)</label>
+                    <input type="password" id="add-pass" required placeholder="8+ characters">
+                </div>
+                <div class="input-group">
+                    <label>Location</label>
+                    <input type="text" id="add-loc" required value="Bangalore">
+                </div>
+                <div class="input-group">
+                    <label>Speciality</label>
+                    <input type="text" id="add-spec" required value="Makeup Artist">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" id="btn-close-modal">Cancel</button>
+                    <button type="submit" class="btn-submit" id="btn-submit-artist">Create Artist</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+    <script>
+        const SUPABASE_URL = 'https://snikjjgcmhppqqtlgxgx.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_UqEzizFZn-S05pRfhzQvjg_gqx_UeTs';
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // ── Init: Load data directly without login ───────────────────────────
+        loadAllData();
+
+        // ── Tabs Logic ───────────────────────────────────────────────────────
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.target).classList.add('active');
+            });
+        });
+
+        // ── Data Loading ─────────────────────────────────────────────────────
+        async function loadAllData() {
+            loadArtists();
+            loadBookings();
+            loadCustomers();
+        }
+
+        async function loadArtists() {
+            const { data, error } = await _supabase.from('artists').select('*').order('created_at', { ascending: false });
+            const tbody = document.getElementById('artists-tbody');
+            if (error) { tbody.innerHTML = `<tr><td colspan="5" style="color:red">Error: ${error.message}</td></tr>`; return; }
+            if (!data || data.length === 0) { tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No artists found</td></tr>`; return; }
+            
+            tbody.innerHTML = data.map(a => `
+                <tr>
+                    <td><strong>${a.artist_code}</strong></td>
+                    <td>${a.full_name}</td>
+                    <td>${a.location}</td>
+                    <td>${a.speciality}</td>
+                    <td><span class="status-badge ${a.is_active ? 'status-active' : 'status-inactive'}">${a.is_active ? 'Active' : 'Inactive'}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        async function loadBookings() {
+            const { data, error } = await _supabase.from('bookings').select('*, profiles!bookings_customer_id_fkey(full_name), artists!bookings_artist_id_fkey(full_name)').order('created_at', { ascending: false });
+            const tbody = document.getElementById('bookings-tbody');
+            if (error) { tbody.innerHTML = `<tr><td colspan="5" style="color:red">Error: ${error.message}</td></tr>`; return; }
+            if (!data || data.length === 0) { tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No bookings found</td></tr>`; return; }
+            
+            tbody.innerHTML = data.map(b => {
+                const date = new Date(b.booking_date).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });
+                const time = b.booking_time.substring(0, 5);
+                const statusClass = b.status === 'accepted' ? 'status-accepted' : (b.status === 'pending' ? 'status-pending' : '');
+                const artistName = b.artists ? b.artists.full_name : '<span style="color:#8a7a80">Unassigned</span>';
+                
+                return `
+                <tr>
+                    <td>${date} at ${time}</td>
+                    <td>${b.profiles?.full_name || 'Unknown'}</td>
+                    <td>${b.location}</td>
+                    <td><span class="status-badge ${statusClass}">${b.status}</span></td>
+                    <td>${artistName}</td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        async function loadCustomers() {
+            const { data, error } = await _supabase.from('profiles').select('*').eq('role', 'customer').order('created_at', { ascending: false });
+            const tbody = document.getElementById('customers-tbody');
+            if (error) { tbody.innerHTML = `<tr><td colspan="3" style="color:red">Error: ${error.message}</td></tr>`; return; }
+            if (!data || data.length === 0) { tbody.innerHTML = `<tr><td colspan="3" class="empty-state">No customers found</td></tr>`; return; }
+            
+            tbody.innerHTML = data.map(c => `
+                <tr>
+                    <td>${c.full_name || 'N/A'}</td>
+                    <td>${c.email}</td>
+                    <td>${new Date(c.created_at).toLocaleDateString('en-IN')}</td>
+                </tr>
+            `).join('');
+        }
+
+        // ── Modal & Add Artist ───────────────────────────────────────────────
+        const modal = document.getElementById('artist-modal');
+        document.getElementById('btn-open-modal').addEventListener('click', () => modal.classList.add('active'));
+        document.getElementById('btn-close-modal').addEventListener('click', () => modal.classList.remove('active'));
+
+        document.getElementById('add-artist-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-artist');
+            btn.disabled = true;
+            btn.textContent = 'Creating...';
+
+            const payload = {
+                p_artist_code: document.getElementById('add-code').value.trim(),
+                p_full_name: document.getElementById('add-name').value.trim(),
+                p_password: document.getElementById('add-pass').value,
+                p_location: document.getElementById('add-loc').value.trim(),
+                p_speciality: document.getElementById('add-spec').value.trim()
+            };
+
+            const { data, error } = await _supabase.rpc('add_artist', payload);
+
+            if (error) {
+                alert('Database Error: ' + error.message);
+                btn.disabled = false;
+                btn.textContent = 'Create Artist';
+            } else {
+                alert('✅ Artist created successfully! They can now log in.');
+                modal.classList.remove('active');
+                document.getElementById('add-artist-form').reset();
+                btn.disabled = false;
+                btn.textContent = 'Create Artist';
+                loadArtists(); // Refresh table
+            }
+        });
+    </script>
+</body>
+</html>

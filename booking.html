@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard - Melsta Studio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #FCFAFA;
+            --secondary-bg: #F4EBEB;
+            --text-main: #1A1A1A;
+            --text-light: #5A5A5A;
+            --brand-color: #5C1D34;
+            --brand-light: #E8D3D8;
+            --accent-gold: #C5A059;
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Outfit', sans-serif;
+            --transition-smooth: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--primary-bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 5%;
+            background: #fff;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo { text-decoration: none; }
+        .logo h2 {
+            font-family: var(--font-serif);
+            font-size: 1.6rem;
+            letter-spacing: 2px;
+            color: var(--brand-color);
+        }
+        .logo span {
+            font-size: 0.65rem;
+            letter-spacing: 4px;
+            display: block;
+            text-align: center;
+            color: var(--accent-gold);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        #user-email {
+            color: var(--text-light);
+            font-size: 0.85rem;
+        }
+
+        .btn {
+            padding: 0.65rem 1.5rem;
+            border-radius: 40px;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid var(--text-main);
+            background: transparent;
+            font-family: var(--font-sans);
+            transition: var(--transition-smooth);
+        }
+        .btn:hover { background: var(--text-main); color: #fff; }
+
+        .btn-solid {
+            background: var(--brand-color);
+            color: #fff;
+            border-color: var(--brand-color);
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+        }
+        .btn-solid:hover {
+            background: #7a2645;
+            border-color: #7a2645;
+            box-shadow: 0 4px 14px rgba(92,29,52,0.3);
+            transform: translateY(-1px);
+        }
+
+        main {
+            flex: 1;
+            padding: 3rem 5%;
+            display: grid;
+            grid-template-columns: 1fr 1.6fr;
+            gap: 2.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .card {
+            background: #fff;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            align-self: start;
+        }
+
+        .card-title {
+            font-family: var(--font-serif);
+            color: var(--brand-color);
+            font-size: 1.6rem;
+            margin-bottom: 0.4rem;
+        }
+        .card-subtitle {
+            color: var(--text-light);
+            font-size: 0.85rem;
+            margin-bottom: 2rem;
+        }
+
+        /* ── Form ── */
+        .form-group { margin-bottom: 1.4rem; }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.45rem;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.82rem 1rem;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 10px;
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            outline: none;
+            background: #fafafa;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            color: var(--text-main);
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--brand-color);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(92, 29, 52, 0.08);
+        }
+        .select-wrapper {
+            position: relative;
+        }
+        .select-wrapper::after {
+            content: '▾';
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            pointer-events: none;
+            font-size: 0.9rem;
+        }
+
+        /* Premium City Badge */
+        .city-badge-wrapper { display: flex; flex-direction: column; gap: 0.5rem; }
+        .city-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.85rem 1.1rem;
+            background: linear-gradient(135deg, #fff8f5 0%, #fdf2ef 100%);
+            border: 1.5px solid rgba(92, 29, 52, 0.2);
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        .city-badge::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 3px;
+            background: linear-gradient(to bottom, var(--brand-color), var(--accent-gold));
+        }
+        .city-badge-text { flex: 1; }
+        .city-badge-name { font-size: 0.95rem; font-weight: 600; color: var(--brand-color); }
+        .city-badge-sub  { font-size: 0.72rem; color: var(--text-light); margin-top: 1px; }
+        .city-badge-lock {
+            font-size: 0.68rem;
+            background: rgba(92, 29, 52, 0.08);
+            color: var(--brand-color);
+            padding: 0.2rem 0.55rem;
+            border-radius: 20px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .city-coming-soon {
+            font-size: 0.73rem;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding-left: 0.2rem;
+        }
+        .city-coming-soon::before { content: '✦'; font-size: 0.55rem; color: var(--accent-gold); }
+
+        #form-msg {
+            font-size: 0.88rem;
+            margin-bottom: 1rem;
+            min-height: 20px;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            display: none;
+        }
+        #form-msg.show { display: block; }
+        #form-msg.success { background: #f0faf0; color: #2e7d32; }
+        #form-msg.error   { background: #fff5f5; color: #c62828; }
+        #form-msg.info    { background: #fdf8f0; color: var(--brand-color); }
+
+        /* ── Submissions Panel ── */
+        .submissions-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 1.5rem;
+        }
+        .submissions-count {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            background: #f5f5f5;
+            padding: 0.25rem 0.7rem;
+            border-radius: 20px;
+        }
+
+        .submission-item {
+            border: 1.5px solid #f0f0f0;
+            border-radius: 14px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+            transition: box-shadow 0.2s ease;
+        }
+        .submission-item:hover { box-shadow: 0 4px 18px rgba(0,0,0,0.07); }
+
+        .submission-top {
+            padding: 1.1rem 1.3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .submission-meta h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        .submission-meta p {
+            color: var(--text-light);
+            font-size: 0.82rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .submission-meta p span { opacity: 0.5; }
+
+        /* Status badge */
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.32rem 0.9rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+        }
+        .status-badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+        .status-pending  { background: #fff8e1; color: #b8860b; }
+        .status-accepted { background: #e8f5e9; color: #2e7d32; }
+        .status-rejected { background: #fce4ec; color: #c62828; }
+        .status-completed { background: #e3f2fd; color: #1565c0; }
+
+        /* Timeline tracker */
+        .submission-timeline {
+            padding: 0.9rem 1.3rem 1.1rem;
+            border-top: 1px solid #f5f5f5;
+            background: #fafafa;
+            display: flex;
+            align-items: center;
+            gap: 0;
+        }
+        .timeline-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            position: relative;
+        }
+        .timeline-step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: calc(50% + 10px);
+            right: calc(-50% + 10px);
+            height: 2px;
+            background: #e0e0e0;
+            z-index: 0;
+        }
+        .timeline-step.done:not(:last-child)::after { background: var(--brand-color); }
+        .timeline-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #ddd;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            z-index: 1;
+            position: relative;
+            margin-bottom: 0.35rem;
+            transition: all 0.3s ease;
+        }
+        .timeline-step.done .timeline-dot {
+            border-color: var(--brand-color);
+            background: var(--brand-color);
+            color: #fff;
+        }
+        .timeline-step.current .timeline-dot {
+            border-color: var(--accent-gold);
+            background: var(--accent-gold);
+            color: #fff;
+            box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.2);
+        }
+        .timeline-step.rejected-step .timeline-dot {
+            border-color: #c62828;
+            background: #c62828;
+            color: #fff;
+        }
+        .timeline-label {
+            font-size: 0.62rem;
+            color: var(--text-light);
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .timeline-step.done .timeline-label,
+        .timeline-step.current .timeline-label { color: var(--brand-color); font-weight: 600; }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-light);
+        }
+        .empty-state .empty-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.4; }
+        .empty-state p { font-size: 0.9rem; }
+
+        @media (max-width: 768px) {
+            main { grid-template-columns: 1fr; padding: 2rem 4%; }
+            .card { padding: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="logo">
+            <h2>MELSTA</h2>
+            <span>STUDIO</span>
+        </a>
+        <div class="nav-right">
+            <span id="user-email"></span>
+            <button class="btn" id="logout-btn">Log Out</button>
+        </div>
+    </nav>
+
+    <main>
+        <!-- ===== Booking Form ===== -->
+        <div class="card">
+            <h3 class="card-title">Book an Artist</h3>
+            <p class="card-subtitle">Choose your date & session slot below.</p>
+
+            <form id="booking-form" novalidate>
+                <!-- Location (locked to Bangalore) -->
+                <div class="form-group">
+                    <label>Location</label>
+                    <div class="city-badge-wrapper">
+                        <div class="city-badge">
+                            <span style="font-size:1.1rem;flex-shrink:0;">📍</span>
+                            <div class="city-badge-text">
+                                <div class="city-badge-name">Bangalore</div>
+                                <div class="city-badge-sub">Karnataka, India</div>
+                            </div>
+                            <span class="city-badge-lock">Current City</span>
+                        </div>
+                        <span class="city-coming-soon">More cities launching soon</span>
+                    </div>
+                    <input type="hidden" id="location" value="Bangalore">
+                </div>
+
+                <!-- Date (past dates blocked) -->
+                <div class="form-group">
+                    <label for="date">Date</label>
+                    <input type="date" id="date" required>
+                </div>
+
+                <!-- Time Slot (30-min sessions) -->
+                <div class="form-group">
+                    <label for="time-slot">Session Slot</label>
+                    <div class="select-wrapper">
+                        <select id="time-slot" required>
+                            <option value="">Choose a time slot…</option>
+                        </select>
+                    </div>
+                </div>
+
+                <p id="form-msg"></p>
+                <button type="submit" class="btn btn-solid" style="width:100%;" id="submit-btn">
+                    Submit Request
+                </button>
+            </form>
+        </div>
+
+        <!-- ===== My Submissions ===== -->
+        <div class="card" id="submissions-card">
+            <div class="submissions-header">
+                <div>
+                    <h3 class="card-title" style="margin-bottom:0.2rem;">My Submissions</h3>
+                    <p class="card-subtitle" style="margin-bottom:0;">Track all your booking requests here.</p>
+                </div>
+                <span class="submissions-count" id="submissions-count">— requests</span>
+            </div>
+            <div id="bookings-container">
+                <div class="empty-state">
+                    <div class="empty-icon">📋</div>
+                    <p>Loading your submissions…</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+    <script>
+        // ── Supabase ──────────────────────────────────────────────────────────
+        const SUPABASE_URL = 'https://snikjjgcmhppqqtlgxgx.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_UqEzizFZn-S05pRfhzQvjg_gqx_UeTs';
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let currentUser = null;
+
+        // ── Auth Gate ─────────────────────────────────────────────────────────
+        _supabase.auth.onAuthStateChange((event, session) => {
+            if (session) {
+                currentUser = session.user;
+                document.getElementById('user-email').textContent = currentUser.email;
+                fetchBookings();
+            } else if (event === 'INITIAL_SESSION' || event === 'SIGNED_OUT') {
+                window.location.href = 'index.html';
+            }
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+            await _supabase.auth.signOut();
+            window.location.href = 'index.html';
+        });
+
+        // ── Date: block past dates ────────────────────────────────────────────
+        (function setMinDate() {
+            const dateInput = document.getElementById('date');
+            const today = new Date();
+            // format YYYY-MM-DD in local time
+            const yyyy = today.getFullYear();
+            const mm   = String(today.getMonth() + 1).padStart(2, '0');
+            const dd   = String(today.getDate()).padStart(2, '0');
+            dateInput.min = `${yyyy}-${mm}-${dd}`;
+        })();
+
+        // ── Time Slots: 9:00 AM – 9:00 PM in 30-min intervals ───────────────
+        // Rebuilds the slot dropdown based on the selected date.
+        // When today is chosen, past slots (+ 30-min buffer) are hidden.
+        function updateTimeSlots(selectedDateStr) {
+            const select = document.getElementById('time-slot');
+            const prevVal = select.value; // keep selection if still valid
+            select.innerHTML = '<option value="">Choose a time slot…</option>';
+
+            const startHour = 9;   // 9:00 AM
+            const endHour   = 21;  // 9:00 PM (last slot start)
+
+            // Determine cutoff: minutes since midnight that are already past
+            let cutoffMinutes = -1; // -1 = no cutoff (future date)
+            const today = new Date();
+            const todayStr = [
+                today.getFullYear(),
+                String(today.getMonth() + 1).padStart(2, '0'),
+                String(today.getDate()).padStart(2, '0')
+            ].join('-');
+
+            if (selectedDateStr === todayStr) {
+                // Add a 30-minute buffer so users can't book a slot that's starting now
+                cutoffMinutes = today.getHours() * 60 + today.getMinutes() + 30;
+            }
+
+            let hasAnySlot = false;
+            for (let h = startHour; h <= endHour; h++) {
+                for (let m = 0; m < 60; m += 30) {
+                    if (h === endHour && m > 0) break; // stop after 21:00
+
+                    const slotMinutes = h * 60 + m;
+                    if (cutoffMinutes >= 0 && slotMinutes <= cutoffMinutes) continue; // skip past slots
+
+                    const hh = String(h).padStart(2, '0');
+                    const mm = String(m).padStart(2, '0');
+
+                    const startLabel = formatSlotTime(h, m);
+                    const [endH, endM] = m === 30 ? [h + 1, 0] : [h, 30];
+                    const endLabel = formatSlotTime(endH, endM);
+
+                    const option = document.createElement('option');
+                    option.value = `${hh}:${mm}`;
+                    option.textContent = `${startLabel} – ${endLabel}`;
+                    select.appendChild(option);
+                    hasAnySlot = true;
+                }
+            }
+
+            if (!hasAnySlot) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = 'No available slots today — try tomorrow';
+                opt.disabled = true;
+                select.appendChild(opt);
+            }
+
+            // Restore previous selection if it's still in the list
+            if (prevVal && [...select.options].some(o => o.value === prevVal)) {
+                select.value = prevVal;
+            }
+        }
+
+        // Run on page load with no date selected (show all slots as preview)
+        updateTimeSlots('');
+
+        // Re-run every time the date changes
+        document.getElementById('date').addEventListener('change', function () {
+            updateTimeSlots(this.value);
+        });
+
+        function formatSlotTime(h, m) {
+            const period = h < 12 ? 'AM' : 'PM';
+            const displayH = h % 12 === 0 ? 12 : h % 12;
+            const displayM = String(m).padStart(2, '0');
+            return `${displayH}:${displayM} ${period}`;
+        }
+
+        // ── Form Submit ───────────────────────────────────────────────────────
+        const form      = document.getElementById('booking-form');
+        const formMsg   = document.getElementById('form-msg');
+        const submitBtn = document.getElementById('submit-btn');
+
+        function showMsg(text, type = 'info') {
+            formMsg.textContent = text;
+            formMsg.className   = `show ${type}`;
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const location  = document.getElementById('location').value;
+            const date      = document.getElementById('date').value;
+            const timeSlot  = document.getElementById('time-slot').value;
+
+            if (!date)     { showMsg('Please select a date.', 'error');         return; }
+            if (!timeSlot) { showMsg('Please choose a session slot.', 'error'); return; }
+
+            submitBtn.disabled    = true;
+            submitBtn.textContent = 'Submitting…';
+            showMsg('Preparing your request…', 'info');
+
+            // ── Ensure the customer profile row exists ──────────────────────
+            // This fixes "foreign key constraint bookings_customer_id_fkey" errors
+            // that occur when the profile wasn't auto-created on first Google login.
+            const { error: profileError } = await _supabase
+                .from('profiles')
+                .upsert({
+                    id:        currentUser.id,
+                    email:     currentUser.email,
+                    full_name: currentUser.user_metadata?.full_name || currentUser.email,
+                    avatar_url: currentUser.user_metadata?.avatar_url || null,
+                    role:      'customer'
+                }, { onConflict: 'id' });
+
+            if (profileError) {
+                showMsg('Error setting up profile: ' + profileError.message, 'error');
+                submitBtn.disabled    = false;
+                submitBtn.textContent = 'Submit Request';
+                return;
+            }
+
+            // ── Insert the booking ──────────────────────────────────────────
+            showMsg('Sending your request…', 'info');
+            const { error } = await _supabase.from('bookings').insert([{
+                customer_id:  currentUser.id,
+                location:     location,
+                booking_date: date,
+                booking_time: timeSlot
+            }]);
+
+            if (error) {
+                showMsg('Error: ' + error.message, 'error');
+            } else {
+                showMsg('✓ Request submitted! Track it in My Submissions →', 'success');
+                form.reset();
+                document.getElementById('date').min = new Date().toISOString().split('T')[0];
+                updateTimeSlots('');
+                fetchBookings();
+                setTimeout(() => { formMsg.className = ''; formMsg.textContent = ''; }, 5000);
+            }
+
+            submitBtn.disabled    = false;
+            submitBtn.textContent = 'Submit Request';
+        });
+
+        // ── Fetch & Render Bookings ───────────────────────────────────────────
+        async function fetchBookings() {
+            const container = document.getElementById('bookings-container');
+            const countEl   = document.getElementById('submissions-count');
+
+            const { data, error } = await _supabase
+                .from('bookings')
+                .select('*')
+                .eq('customer_id', currentUser.id)
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                container.innerHTML = `<p style="color:red;font-size:.9rem;">Failed to load: ${error.message}</p>`;
+                return;
+            }
+
+            countEl.textContent = `${data.length} request${data.length !== 1 ? 's' : ''}`;
+
+            if (data.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📋</div>
+                        <p>No submissions yet.<br>Book your first session above!</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            data.forEach(booking => {
+                const status = (booking.status || 'pending').toLowerCase();
+
+                // Format date & time
+                const dateObj = new Date(`${booking.booking_date}T${booking.booking_time}`);
+                const dateStr = dateObj.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+                const [endH, endM] = booking.booking_time.split(':').map(Number);
+                const endDate = new Date(dateObj.getTime() + 30 * 60000);
+                const timeStr = `${formatSlotTime(endH - (endM === 0 ? 1 : 0), endM === 0 ? 30 : 0) === formatSlotTime(endH, endM) ? '' : ''}${formatSlotTime(endH, endM - 30 < 0 ? 30 : endM)} – ${formatSlotTime(endDate.getHours(), endDate.getMinutes())}`;
+
+                // Timeline logic
+                const steps = getTimelineSteps(status);
+
+                const item = document.createElement('div');
+                item.className = 'submission-item';
+                item.innerHTML = `
+                    <div class="submission-top">
+                        <div class="submission-meta">
+                            <h4>📍 ${booking.location} · Beauty Session</h4>
+                            <p>
+                                <span>📅</span> ${dateStr}
+                                &nbsp;·&nbsp;
+                                <span>🕐</span> ${timeStr}
+                            </p>
+                        </div>
+                        <span class="status-badge status-${status}">${statusLabel(status)}</span>
+                    </div>
+                    <div class="submission-timeline">
+                        ${steps.map(s => `
+                            <div class="timeline-step ${s.state}">
+                                <div class="timeline-dot">${s.icon}</div>
+                                <div class="timeline-label">${s.label}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function statusLabel(status) {
+            const map = { pending: 'Pending Review', accepted: 'Accepted', rejected: 'Declined', completed: 'Completed' };
+            return map[status] || status;
+        }
+
+        function getTimelineSteps(status) {
+            const base = [
+                { key: 'submitted', label: 'Submitted', icon: '✓' },
+                { key: 'review',    label: 'In Review',  icon: '◎' },
+                { key: 'decision',  label: 'Decision',   icon: '★' },
+                { key: 'done',      label: 'Done',        icon: '✦' },
+            ];
+
+            const stateMap = {
+                pending:   ['done', 'current', 'upcoming', 'upcoming'],
+                accepted:  ['done', 'done',    'done',     'current'],
+                rejected:  ['done', 'done',    'rejected-step', 'upcoming'],
+                completed: ['done', 'done',    'done',     'done'],
+            };
+
+            const states = stateMap[status] || stateMap.pending;
+            return base.map((s, i) => ({ ...s, state: states[i] }));
+        }
+    </script>
+</body>
+</html>

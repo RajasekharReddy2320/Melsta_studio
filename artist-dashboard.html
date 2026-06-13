@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artist Dashboard - Melsta Studio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #FCFAFA;
+            --surface: #ffffff;
+            --surface2: #f8f4f5;
+            --brand: #5C1D34;
+            --brand-light: #7a2645;
+            --gold: #C5A059;
+            --text: #1A1A1A;
+            --text-light: #5A5A5A;
+            --border: #f0eaea;
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Outfit', sans-serif;
+            --ease: all 0.3s cubic-bezier(0.25,0.46,0.45,0.94);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── Navbar ── */
+        nav {
+            background: #1a0e13;
+            padding: 0 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 64px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+        }
+        .nav-logo { text-decoration: none; display: flex; flex-direction: column; }
+        .nav-logo h2 {
+            font-family: var(--font-serif);
+            font-size: 1.4rem;
+            color: #fff;
+            letter-spacing: 2px;
+            line-height: 1;
+        }
+        .nav-logo span {
+            font-size: 0.55rem;
+            letter-spacing: 4px;
+            color: var(--gold);
+        }
+        .nav-right { display: flex; align-items: center; gap: 1.2rem; }
+        .nav-badge {
+            background: rgba(197,160,89,0.15);
+            border: 1px solid rgba(197,160,89,0.3);
+            color: var(--gold);
+            font-size: 0.72rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            letter-spacing: 1px;
+        }
+        #artist-name { color: #ddd; font-size: 0.85rem; }
+        .btn-logout {
+            padding: 0.45rem 1.1rem;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: transparent;
+            color: #fff;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            font-family: var(--font-sans);
+            transition: var(--ease);
+        }
+        .btn-logout:hover { background: rgba(255,255,255,0.1); }
+
+        /* ── Main Layout ── */
+        main { flex: 1; padding: 2.5rem 5%; max-width: 1300px; margin: 0 auto; width: 100%; }
+
+        /* ── Page header ── */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .page-title {
+            font-family: var(--font-serif);
+            font-size: 2rem;
+            color: var(--brand);
+        }
+        .page-subtitle { color: var(--text-light); font-size: 0.88rem; margin-top: 0.2rem; }
+
+        /* ── Stats Bar ── */
+        .stats-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        .stat-chip {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 0.8rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex: 1;
+            min-width: 120px;
+        }
+        .stat-chip .count {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: var(--brand);
+            line-height: 1;
+        }
+        .stat-chip .label { font-size: 0.78rem; color: var(--text-light); }
+        .stat-chip.pending-chip  { border-color: #ffe082; }
+        .stat-chip.accepted-chip { border-color: #a5d6a7; }
+        .stat-chip.rejected-chip { border-color: #ef9a9a; }
+
+        /* ── Filter Tabs ── */
+        .filter-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        .filter-tab {
+            padding: 0.55rem 1.3rem;
+            border-radius: 30px;
+            border: 1.5px solid var(--border);
+            background: var(--surface);
+            color: var(--text-light);
+            font-size: 0.85rem;
+            font-family: var(--font-sans);
+            cursor: pointer;
+            transition: var(--ease);
+        }
+        .filter-tab.active {
+            background: var(--brand);
+            color: #fff;
+            border-color: var(--brand);
+        }
+        .filter-tab:hover:not(.active) {
+            border-color: var(--brand);
+            color: var(--brand);
+        }
+
+        /* ── Request Cards Grid ── */
+        .requests-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .request-card {
+            background: var(--surface);
+            border-radius: 18px;
+            border: 1.5px solid var(--border);
+            overflow: hidden;
+            transition: box-shadow 0.25s ease, transform 0.25s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .request-card:hover { box-shadow: 0 8px 30px rgba(92,29,52,0.1); transform: translateY(-2px); }
+        .request-card.is-pending  { border-top: 3px solid var(--gold); }
+        .request-card.is-accepted { border-top: 3px solid #4caf50; }
+        .request-card.is-rejected { border-top: 3px solid #ef5350; }
+
+        .card-body { padding: 1.5rem; flex: 1; }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.1rem;
+        }
+        .customer-info h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.15rem; }
+        .customer-info p  { font-size: 0.78rem; color: var(--text-light); }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.28rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .status-pill::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+        .pill-pending  { background: #fff8e1; color: #b8860b; }
+        .pill-accepted { background: #e8f5e9; color: #2e7d32; }
+        .pill-rejected { background: #fce4ec; color: #c62828; }
+
+        .detail-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+        .detail-row .icon { font-size: 0.9rem; }
+        .detail-row strong { color: var(--text); }
+
+        .card-divider { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+
+        /* ── Action Buttons ── */
+        .card-actions { padding: 1rem 1.5rem 1.5rem; display: flex; gap: 0.8rem; }
+        .btn-accept, .btn-reject {
+            flex: 1;
+            padding: 0.75rem;
+            border-radius: 10px;
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--ease);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+        .btn-accept {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1.5px solid #a5d6a7;
+        }
+        .btn-accept:hover { background: #4caf50; color: #fff; border-color: #4caf50; }
+        .btn-reject {
+            background: #fce4ec;
+            color: #c62828;
+            border: 1.5px solid #ef9a9a;
+        }
+        .btn-reject:hover { background: #ef5350; color: #fff; border-color: #ef5350; }
+
+        .decided-label {
+            padding: 0.7rem 1.5rem 1.5rem;
+            font-size: 0.8rem;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        /* ── Empty / Loading States ── */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 4rem 1rem;
+            color: var(--text-light);
+        }
+        .empty-icon { font-size: 3.5rem; opacity: 0.3; margin-bottom: 1rem; }
+        .empty-state p { font-size: 0.9rem; }
+
+        .loading-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 640px) {
+            .requests-grid { grid-template-columns: 1fr; }
+            .stats-bar { gap: 0.6rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="index.html" class="nav-logo">
+            <h2>MELSTA</h2>
+            <span>STUDIO</span>
+        </a>
+        <div class="nav-right">
+            <span class="nav-badge">Artist Portal</span>
+            <span id="artist-name"></span>
+            <button class="btn-logout" id="logout-btn">Log Out</button>
+        </div>
+    </nav>
+
+    <main>
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Booking Requests</h1>
+                <p class="page-subtitle" id="artist-location-label">Bangalore Region</p>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-bar">
+            <div class="stat-chip pending-chip">
+                <div>
+                    <div class="count" id="stat-pending">—</div>
+                    <div class="label">Pending</div>
+                </div>
+                <span style="font-size:1.4rem;margin-left:auto;">⏳</span>
+            </div>
+            <div class="stat-chip accepted-chip">
+                <div>
+                    <div class="count" id="stat-accepted">—</div>
+                    <div class="label">Accepted</div>
+                </div>
+                <span style="font-size:1.4rem;margin-left:auto;">✅</span>
+            </div>
+            <div class="stat-chip rejected-chip">
+                <div>
+                    <div class="count" id="stat-rejected">—</div>
+                    <div class="label">Declined</div>
+                </div>
+                <span style="font-size:1.4rem;margin-left:auto;">❌</span>
+            </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="filter-tabs">
+            <button class="filter-tab active" data-filter="pending">⏳ Pending</button>
+            <button class="filter-tab" data-filter="accepted">✅ Accepted by Me</button>
+            <button class="filter-tab" data-filter="rejected">❌ Declined</button>
+            <button class="filter-tab" data-filter="all">📋 All Requests</button>
+        </div>
+
+        <!-- Cards -->
+        <div class="requests-grid" id="requests-container">
+            <div class="loading-state">Loading your requests…</div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+    <script>
+        const SUPABASE_URL      = 'https://snikjjgcmhppqqtlgxgx.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_UqEzizFZn-S05pRfhzQvjg_gqx_UeTs';
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let currentArtist = null;
+        let activeFilter   = 'pending';
+        let allBookings    = [];
+
+        // ── Auth Check (Local Storage) ───────────────────────────────────────
+        function checkAuth() {
+            const stored = localStorage.getItem('melsta_artist');
+            if (!stored) {
+                window.location.replace('login.html');
+                return;
+            }
+            currentArtist = JSON.parse(stored);
+            document.getElementById('artist-name').textContent = currentArtist.full_name || currentArtist.artist_code || 'Artist';
+            document.getElementById('artist-location-label').textContent = (currentArtist.location || 'Bangalore') + ' Region';
+            fetchAllBookings();
+        }
+
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            localStorage.removeItem('melsta_artist');
+            window.location.replace('login.html');
+        });
+
+        checkAuth();
+
+        // ── Filter Tabs ────────────────────────────────────────────────
+        document.querySelectorAll('.filter-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                activeFilter = btn.dataset.filter;
+                renderCards();
+            });
+        });
+
+        // ── Fetch all bookings for this artist's location ──────────────
+        async function fetchAllBookings() {
+            const container = document.getElementById('requests-container');
+            container.innerHTML = '<div class="loading-state">Loading requests…</div>';
+
+            const { data, error } = await _supabase
+                .from('bookings')
+                .select('*, profiles!bookings_customer_id_fkey(email, full_name)')
+                .eq('location', currentArtist.location || 'Bangalore')
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                container.innerHTML = `<p style="color:red;grid-column:1/-1;">Error: ${error.message}</p>`;
+                return;
+            }
+
+            allBookings = data || [];
+            updateStats();
+            renderCards();
+        }
+
+        function updateStats() {
+            // Only count bookings that are pending, or ones specifically handled by this artist
+            const visibleBookings = allBookings.filter(b => 
+                b.status === 'pending' || b.artist_id === currentArtist.id
+            );
+
+            document.getElementById('stat-pending').textContent =
+                visibleBookings.filter(b => b.status === 'pending').length;
+            document.getElementById('stat-accepted').textContent =
+                visibleBookings.filter(b => b.status === 'accepted').length;
+            document.getElementById('stat-rejected').textContent =
+                visibleBookings.filter(b => b.status === 'rejected').length;
+        }
+
+        // ── Render cards based on active filter ───────────────────────
+        function renderCards() {
+            const container = document.getElementById('requests-container');
+            container.innerHTML = '';
+
+            // Core Logic: Only show pending bookings, OR bookings handled by THIS artist.
+            // Hide bookings that were accepted or rejected by OTHER artists.
+            let visibleBookings = allBookings.filter(b => 
+                b.status === 'pending' || b.artist_id === currentArtist.id
+            );
+
+            let filtered = visibleBookings;
+            if (activeFilter === 'pending') {
+                filtered = visibleBookings.filter(b => b.status === 'pending');
+            } else if (activeFilter === 'accepted') {
+                filtered = visibleBookings.filter(b => b.status === 'accepted');
+            } else if (activeFilter === 'rejected') {
+                filtered = visibleBookings.filter(b => b.status === 'rejected');
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📭</div>
+                        <p>No requests found for this filter.</p>
+                    </div>`;
+                return;
+            }
+
+            filtered.forEach(req => {
+                const card = buildCard(req);
+                container.appendChild(card);
+            });
+        }
+
+        // ── Build a single request card ────────────────────────────────
+        function buildCard(req) {
+            const status = (req.status || 'pending').toLowerCase();
+
+            // Format date
+            const dateObj  = new Date(`${req.booking_date}T${req.booking_time}`);
+            const dateStr  = dateObj.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+
+            // Format time slot
+            const slotStart = formatTime(req.booking_time);
+            const endDate   = new Date(dateObj.getTime() + 30 * 60000);
+            const slotEnd   = formatTime(`${String(endDate.getHours()).padStart(2,'0')}:${String(endDate.getMinutes()).padStart(2,'0')}`);
+
+            const customer = req.profiles;
+            const customerName  = customer?.full_name  || 'Customer';
+            const customerEmail = customer?.email       || '';
+
+            const card = document.createElement('div');
+            card.className = `request-card is-${status}`;
+            card.id = `card-${req.id}`;
+
+            const pillClass   = `pill-${status}`;
+            const pillLabel   = { pending: 'Pending', accepted: 'Accepted', rejected: 'Declined' }[status] || status;
+            const submittedOn = new Date(req.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+
+            const actionsHTML = status === 'pending'
+                ? `<div class="card-actions">
+                       <button class="btn-reject" onclick="updateStatus('${req.id}', 'rejected')">✕ Decline</button>
+                       <button class="btn-accept" onclick="updateStatus('${req.id}', 'accepted')">✓ Accept</button>
+                   </div>`
+                : `<div class="decided-label">${status === 'accepted' ? '✅ You accepted this request' : '❌ You declined this request'}</div>`;
+
+            card.innerHTML = `
+                <div class="card-body">
+                    <div class="card-top">
+                        <div class="customer-info">
+                            <h4>${customerName}</h4>
+                            <p>${customerEmail}</p>
+                        </div>
+                        <span class="status-pill ${pillClass}">${pillLabel}</span>
+                    </div>
+                    <div class="detail-row"><span class="icon">📍</span><span>${req.location} · Beauty Session</span></div>
+                    <div class="detail-row"><span class="icon">📅</span><strong>${dateStr}</strong></div>
+                    <div class="detail-row"><span class="icon">🕐</span><span>${slotStart} – ${slotEnd}</span></div>
+                    <hr class="card-divider">
+                    <div class="detail-row" style="font-size:0.78rem;">
+                        <span class="icon">🗓</span><span>Submitted ${submittedOn}</span>
+                    </div>
+                </div>
+                ${actionsHTML}`;
+
+            return card;
+        }
+
+        // ── Accept / Reject ───────────────────────────────────────────
+        window.updateStatus = async function(bookingId, newStatus) {
+            const label = newStatus === 'accepted' ? 'Accept' : 'Decline';
+            if (!confirm(`${label} this booking request?`)) return;
+
+            const updates = { status: newStatus, artist_id: currentArtist.id };
+
+            const { error } = await _supabase
+                .from('bookings')
+                .update(updates)
+                .eq('id', bookingId);
+
+            if (error) {
+                alert('Failed to update: ' + error.message);
+            } else {
+                // Update local data + re-render without a full fetch
+                const idx = allBookings.findIndex(b => b.id === bookingId);
+                if (idx !== -1) {
+                    allBookings[idx].status    = newStatus;
+                    allBookings[idx].artist_id = currentArtist.id;
+                }
+                updateStats();
+                renderCards();
+            }
+        };
+
+        // ── Helpers ───────────────────────────────────────────────────
+        function formatTime(timeStr) {
+            const [h, m] = timeStr.split(':').map(Number);
+            const period = h < 12 ? 'AM' : 'PM';
+            const displayH = h % 12 === 0 ? 12 : h % 12;
+            return `${displayH}:${String(m).padStart(2,'0')} ${period}`;
+        }
+    </script>
+</body>
+</html>

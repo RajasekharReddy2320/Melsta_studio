@@ -1,0 +1,13 @@
+{
+  "name": "melsta-studio",
+  "version": "1.0.0",
+  "description": "Melsta Studio Booking Platform",
+  "main": "index.html",
+  "scripts": {
+    "dev": "serve .",
+    "start": "serve ."
+  },
+  "dependencies": {
+    "serve": "^14.2.1"
+  }
+}
